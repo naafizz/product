@@ -4,7 +4,7 @@ import {useStore} from "../../components/Shell";
 import {bdt,profit,canDeliver,canReturn} from "../../lib/calc";
 import {Order,STATUSES} from "../../lib/data";
 export default function Orders(){
- const {orders,mark,setPart,products}=useStore();
+ const {orders,mark,setPart,setBill,products}=useStore();
  const [q,setQ]=useState(""),[st,setSt]=useState(""),[sort,setSort]=useState("date"),[page,setPage]=useState(0),[open,setOpen]=useState("");
  const list=orders.filter(o=>(!st||o.status===st)&&`${o.id} ${o.name} ${o.phone} ${o.product}`.toLowerCase().includes(q.toLowerCase()))
   .sort((a,b)=>sort==="bill"?b.bill-a.bill:sort==="profit"?profit(b)-profit(a):b.date.localeCompare(a.date));
@@ -15,7 +15,7 @@ export default function Orders(){
    <select className="input" value={st} onChange={e=>{setSt(e.target.value);setPage(0)}}><option value="">All statuses</option>{STATUSES.map(s=><option key={s}>{s}</option>)}</select>
    <select className="input" value={sort} onChange={e=>setSort(e.target.value)}><option value="date">Newest first</option><option value="bill">Highest bill</option><option value="profit">Highest profit</option></select></div>
   <div className="card overflow-x-auto"><table className="w-full"><thead><tr>{["Order ID","Customer","Phone","Product","Bill","Buying","Profit","Date","Status","Actions"].map(h=><th key={h}>{h}</th>)}</tr></thead>
-   <tbody>{list.slice(cur*10,cur*10+10).map(o=><tr key={o.id} className="border-t border-white/5"><td><button className="text-orange-400 underline" onClick={()=>setOpen(o.id)}>{o.id}</button></td><td>{o.name}</td><td>{o.phone}</td><td>{o.buy?o.product:<select aria-label="Part" className="input" value="" onChange={e=>setPart(o.id,e.target.value)}><option value="">Select part</option>{products.filter(p=>p.buy).map(p=><option key={p.id}>{p.name}</option>)}</select>}</td><td>{bdt(o.bill)}</td><td>{bdt(o.buy)}</td><td>{bdt(profit(o))}</td><td>{o.date}</td><td>{o.status}</td><td>{actions(o)}</td></tr>)}</tbody></table>
+   <tbody>{list.slice(cur*10,cur*10+10).map(o=><tr key={o.id} className="border-t border-white/5"><td><button className="text-orange-400 underline" onClick={()=>setOpen(o.id)}>{o.id}</button></td><td>{o.name}</td><td>{o.phone}</td><td>{o.buy?o.product:<select aria-label="Part" className="input" value="" onChange={e=>setPart(o.id,e.target.value)}><option value="">Select part</option>{products.filter(p=>p.buy).map(p=><option key={p.id}>{p.name}</option>)}</select>}</td><td><input key={o.bill} aria-label={`Selling price of ${o.id}`} type="number" min="1" className="input !w-24" defaultValue={o.bill} onBlur={e=>{const v=Number(e.target.value);if(v>0)setBill(o.id,v);else e.target.value=String(o.bill)}} onKeyDown={e=>{if(e.key==="Enter")e.currentTarget.blur()}}/></td><td>{bdt(o.buy)}</td><td>{bdt(profit(o))}</td><td>{o.date}</td><td>{o.status}</td><td>{actions(o)}</td></tr>)}</tbody></table>
    {!list.length&&<p className="p-4 text-sm">No orders match. Change the search or status.</p>}</div>
   <div className="flex items-center gap-2 text-sm"><button className="ghost" disabled={!cur} onClick={()=>setPage(cur-1)}>Previous</button>Page {cur+1} of {pages}<button className="ghost" disabled={cur>=pages-1} onClick={()=>setPage(cur+1)}>Next</button></div>
   {sel&&<div className="fixed inset-0 grid place-items-center bg-black/50 p-4" onClick={()=>setOpen("")}><div role="dialog" className="card w-full max-w-md space-y-1 text-sm" onClick={e=>e.stopPropagation()}>

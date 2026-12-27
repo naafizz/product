@@ -7,3 +7,9 @@ body{background:#0c0c0e;color:#e4e4e7}
 .ghost{@apply rounded-lg border border-white/15 px-3 py-2 text-sm hover:bg-white/5 disabled:opacity-30}
 td,th{@apply whitespace-nowrap px-2 py-2 text-left text-sm}
 th{@apply font-medium text-zinc-500}
+.pop{animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+.draw{stroke-dasharray:150;stroke-dashoffset:150;animation:draw .5s .1s forwards}
+.late{animation-delay:.45s}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}.draw{animation:none;stroke-dashoffset:0}}
