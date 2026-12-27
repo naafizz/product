@@ -14,8 +14,8 @@ export default function NewOrder(){
  const clear=()=>{setRaw("");setF(x=>({...blank(),product:x.product}));box.current?.focus()};
  const save=(e:React.FormEvent)=>{e.preventDefault();
   const phone=enDigits(f.phone),bill=Number(enDigits(f.bill));
-  if(!f.name.trim()||!/^01\d{9}$/.test(phone)||!f.address.trim()||!(bill>0)||!buy||!f.date)return setMsg("Not saved. Enter name, 11-digit phone, address, bill, part and date. The part also needs a price on the Buying prices page.");
-  const id=add({...f,phone,bill,buy});clear();setMsg(`${id} saved. Paste the next order.`)};
+  if(!f.name.trim()||!/^01\d{9}$/.test(phone)||!(bill>0)||!f.date)return setMsg("Not saved. Enter name, 11-digit phone, bill.");
+  const id=add({...f,phone,bill,buy:buy??0});clear();setMsg(`${id} saved. Paste the next order.`)};
  return <div className="max-w-3xl space-y-3"><h1 className="text-xl font-semibold">New order</h1>
   <textarea ref={box} autoFocus rows={6} className="input text-base" placeholder="Paste Customer Order Here" value={raw} onChange={e=>setRaw(e.target.value)}
    onPaste={e=>{e.preventDefault();const t=e.clipboardData.getData("text");setRaw(t);parse(t)}}/>

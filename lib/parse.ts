@@ -18,7 +18,21 @@ export function parseOrder(text:string):Parsed{
   const m=s.match(/(?:৳|tk\.?)\s*(\d{3,5})(?!\d)/i)||s.match(/(?<!\d)(\d{3,5})\s*(?:\/-|৳|টাকা|taka|tk|দিচ্ছি|দিব|দিবো|dichi|dibo)/i);
   if(m){out.bill=m[1];break}
  }
- out.phone=enDigits(out.phone).replace(/[\s-]/g,"").replace(/^\+?88/,"");
+ // Free-form messages: fields without a colon, on the same line, or without a label
+ const all=text.normalize("NFC"),re=(s:string,f="i")=>new RegExp(s.normalize("NFC"),f);
+ const sep="(?![\\u0980-\\u09FF])\\s*[:：=ঃ-]*\\s*";
+ const find=(s:string)=>all.match(re(s))?.[1]?.trim()??"";
+ out.name ||= find(`(?:^|\\s)(?:নাম|name)${sep}(.+?)(?=\\s*(?:\\n|$|[,।]|[0০]\\s?[1১]|থানা|জেলা|ঠিকানা|লং|বিল|ফোন|মোবাইল|নাম্বার|নম্বর))`);
+ out.thana ||= find(`থানা${sep}([^\\s,।]+)`);
+ out.length ||= find(`(?:লং|লম্বা|length|long)${sep}([0-9০-৯'".]+)`);
+ const PHONE=/(?<!\d)(?:\+?88[\s-]?)?0[\s-]?1[\s-]?[3-9](?:[\s-]?\d){8}(?!\d)/;
+ out.phone=(enDigits(all).match(PHONE)?.[0]??enDigits(out.phone)).replace(/[\s-]/g,"").replace(/^\+?88/,"");
+ if(!out.address){
+  const labelled=re(`^\\s*(?:${Object.values(LABELS).join("|")})(?![\\u0980-\\u09FF])`);
+  out.address=all.split("\n").filter(l=>!labelled.test(l)).map(l=>enDigits(l).match(PHONE)?l.replace(/(?:\+?[8৮]{2})?[0০][1১][0-9০-৯\s-]{9,}/,""):l)
+   .map(l=>out.name?l.replace(re(`(?:নাম|name)${sep}${out.name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}`),""):l)
+   .map(l=>l.trim()).filter(Boolean).join(", ");
+ }
  out.bill=enDigits(out.bill).replace(/,/g,"").match(/\d+/)?.[0]??"";
  return out;
 }
